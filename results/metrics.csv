@@ -1,0 +1,4 @@
+Model,Train Accuracy,Test Accuracy,Precision (weighted),Recall (weighted),F1 (weighted)
+Decision Tree,0.9987,0.7416,0.7414,0.7416,0.7414
+Random Forest,0.9987,0.8137,0.8149,0.8137,0.8134
+K nearest neighbors,0.8963,0.7794,0.7813,0.7794,0.7793

@@ -1,0 +1,466 @@
+% ============================================================================
+%  Air Quality Prediction, CSE 422 project report (revised edition)
+%  Compile with pdflatex twice so the contents list and references settle.
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.25cm,right=2.25cm,headheight=17pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=tealDark,urlcolor=tealDark]{hyperref}
+\usepackage{tocloft}
+
+\definecolor{navy}{HTML}{0B3C5D}
+\definecolor{tealDark}{HTML}{1D7874}
+\definecolor{tealBright}{HTML}{2AB7CA}
+\definecolor{amber}{HTML}{EE964B}
+\definecolor{rose}{HTML}{EF476F}
+\definecolor{lightBg}{HTML}{F2F6FA}
+\definecolor{midGrey}{HTML}{5A6B7A}
+
+\captionsetup{font={small},labelfont={bf,color=navy},margin=6pt}
+
+% Section headings: title, then a rule with clear space above and below it.
+\titleformat{\section}{\sffamily\Large\bfseries\color{navy}}{\thesection}{0.8em}{}[\vspace{5pt}{\color{tealBright}\titlerule[1.2pt]}\vspace{3pt}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{tealDark}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{22pt}{12pt}
+\newcommand{\sectionbreak}{\needspace{7\baselineskip}}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{midGrey} AIR QUALITY PREDICTION \textbar{} CSE 422}
+\fancyhead[R]{\sffamily\footnotesize\color{midGrey} BRAC UNIVERSITY}
+\fancyfoot[L]{\sffamily\footnotesize\color{midGrey} Section 14 $\cdot$ Group 07}
+\fancyfoot[R]{\sffamily\footnotesize\color{navy} \thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{tealBright}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{tealBright},
+        backgroundcolor=\color{lightBg},numbers=left,numberstyle=\tiny\color{midGrey},
+        xleftmargin=14pt,aboveskip=6pt,belowskip=6pt}
+
+\renewcommand{\cftsecfont}{\sffamily\bfseries\color{navy}}
+\renewcommand{\cftsubsecfont}{\sffamily\small\color{midGrey}}
+\renewcommand{\cftsecpagefont}{\sffamily\bfseries\color{tealDark}}
+
+\newtcolorbox{keybox}{colback=lightBg,colframe=tealDark,boxrule=0.8pt,arc=3mm,
+  left=4mm,right=4mm,top=4mm,bottom=3mm,
+  title={\sffamily\bfseries Key findings},fonttitle=\sffamily\bfseries,
+  boxed title style={colback=tealDark,colframe=tealDark,arc=2mm}}
+\newtcolorbox{warnbox}{colback=orange!8,colframe=amber,boxrule=0.8pt,arc=3mm,
+  left=4mm,right=4mm,top=4mm,bottom=3mm,
+  title={\sffamily\bfseries Methodological note},fonttitle=\sffamily\bfseries,
+  boxed title style={colback=amber,colframe=amber,arc=2mm}}
+
+\newcommand{\pill}[2]{\tikz[baseline=(n.base)]{\node[rounded corners=4pt,fill=#1,text=white,
+  font=\sffamily\footnotesize\bfseries,inner xsep=6pt,inner ysep=3pt](n){#2};}}
+
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{0.6cm}
+
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=5mm,left=8mm,right=8mm,top=8mm,bottom=8mm]
+  \color{white}
+  {\sffamily\small\color{tealBright} BRAC UNIVERSITY \textbar{} DEPARTMENT OF COMPUTER SCIENCE \& ENGINEERING}\\[8mm]
+  {\sffamily\bfseries\Huge Predicting Carbon Monoxide\\[2mm] Levels from\\[2mm] Gas Sensor Air Quality Data}\\[7mm]
+  {\sffamily\large\color{amber} A machine learning study using a decision tree,\\ a random forest and K nearest neighbors}\\[8mm]
+  \pill{tealDark}{DECISION TREE} \pill{rose}{RANDOM FOREST} \pill{amber}{KNN} \pill{tealBright}{9,357 ROWS} \pill{navy!60!white}{UCI AIR QUALITY}
+\end{tcolorbox}
+
+\vspace{1.1cm}
+\begin{center}
+  \sffamily
+  \begin{tabularx}{0.82\textwidth}{@{}lX@{}}
+    \color{navy}\bfseries Course      & CSE 422, Artificial Intelligence \\
+    \color{navy}\bfseries Section     & 14 \\
+    \color{navy}\bfseries Group       & 07 \\
+    \color{navy}\bfseries Submitted by & Arnab Das (19301029) \\
+    \color{navy}\bfseries Date        & 6th January 2025 \quad\textcolor{midGrey}{(revised edition, December 2026)} \\
+  \end{tabularx}
+\end{center}
+
+\vspace{1.2cm}
+\begin{keybox}
+\textbf{Best model:} Random Forest, with test accuracy \textbf{0.8137} and weighted F1
+\textbf{0.8134} on a held out test set of 2,303 rows. All preprocessing was fitted on the
+training rows only. The first version of this project reported scores of 1.0000, which
+turned out to be caused by target leakage. Section~\ref{sec:fixes} explains what happened
+and what was changed.
+\end{keybox}
+
+\vfill
+\begin{center}
+\sffamily\footnotesize\color{midGrey}
+Code: \texttt{CSE422\_Lab\_Fall24\_Section14\_Group07\_Project\_Code.ipynb} and
+\texttt{air\_quality\_prediction.py} \textbar{} Data: UCI Machine Learning Repository, dataset 360
+\end{center}
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Carbon monoxide is a colourless gas with no smell. It comes mostly from vehicles, factories
+and burning fuel. According to the U.S. Environmental Protection Agency (2022), CO binds to
+haemoglobin and reduces how much oxygen the blood can carry. People exposed to high levels
+get headaches and dizziness, and very high levels can be fatal. Knowing CO levels in advance
+helps authorities warn the public and plan traffic or factory controls.
+
+We predict a CO level category (Very low, Low, Moderate, High or Very High) from hourly
+measurements taken by a gas sensor array in an Italian city in 2004 and 2005~\cite{uci}. Three
+classifiers are tried: a decision tree, a random forest and K nearest neighbors.
+
+\begin{warnbox}
+This is a revised version of the original submission. The first version had several problems:
+the ground truth column was used as an input feature, preprocessing was fitted on the whole
+dataset before the train test split, and some metrics were computed with their arguments in
+the wrong order. Those problems inflated the scores, in one case to a perfect 1.0000. The
+models are the same as before, but the numbers in this report come from a fixed pipeline and
+are lower. The ranking did not change: the random forest is still the best of the three.
+Section~\ref{sec:fixes} lists the corrections in detail.
+\end{warnbox}
+
+\section{Dataset}
+The UCI Air Quality dataset~\cite{uci} has 9,357 hourly rows after removing blank lines at
+the end of the file, and 15 columns. Table~\ref{tab:cols} lists the columns we used.
+Measurements come from metal oxide sensors together with a reference analyser, which is the
+source of the ground truth values.
+
+\begin{table}[h]
+\centering\small
+\caption{Main columns in the dataset. Names are normalised, for example CO(GT) is written as CO\_GT.}
+\label{tab:cols}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\rowcolor{navy!8} \textbf{Column} & \textbf{Unit} & \textbf{What it is} \\
+\midrule
+CO\_GT        & mg/m$^3$        & True CO concentration from the reference analyser \\
+PT08\_S1\_CO  & none             & Sensor response for CO \\
+NMHC\_GT      & $\mu$g/m$^3$     & True non methanic hydrocarbons. Dropped later because about 90\% of its values are missing \\
+C6H6\_GT      & $\mu$g/m$^3$     & True benzene concentration \\
+PT08\_S2\_NMHC& none             & Sensor response for NMHC \\
+Nox\_GT       & ppb              & True nitrogen oxides \\
+PT08\_S3\_Nox & none             & Sensor response for NOx \\
+NO2\_GT       & $\mu$g/m$^3$     & True nitrogen dioxide \\
+PT08\_S4\_NO2 & none             & Sensor response for NO$_2$ \\
+PT08\_S5\_O3  & none             & Sensor response for O$_3$ \\
+T, RH, AH     & $^\circ$C, \%, none & Temperature, relative humidity and absolute humidity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two details of the raw file caused trouble at the start. The file uses semicolons as the
+separator and commas as decimal marks, so a plain \texttt{read\_csv} call reads every numeric
+column as text. It also has no CO level column, so the target had to be created from CO\_GT.
+Missing observations are stored as $-200$, not as empty fields.
+
+\section{Exploratory analysis}
+Figure~\ref{fig:dist} shows how each feature is distributed once $-200$ is treated as missing.
+Most pollutant columns are skewed to the right, meaning a few high pollution hours form a long
+tail. That is why the median, rather than the mean, is used for filling gaps later.
+
+Figure~\ref{fig:corr} gives the correlations between features. Benzene and the NMHC sensor move
+almost together ($r \approx 0.98$), as do the CO sensor and the ozone sensor ($r \approx 0.90$).
+Temperature and relative humidity move in opposite directions ($r \approx -0.58$). This overlap
+is expected since traffic emits several of these pollutants at the same time. Tree based models
+handle correlated inputs well, which is one reason KNN does worse here.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/distributions.png}
+\caption{Distributions of the eleven features used for modelling.}
+\label{fig:dist}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\textwidth]{figs/correlation.png}
+\caption{Pearson correlation between the modelling features.}
+\label{fig:corr}
+\end{figure}
+
+\section{Data preprocessing}
+\label{sec:prep}
+
+\textbf{Creating the target.} The CO level is defined by binning CO\_GT as shown in
+Table~\ref{tab:bins}. The first version of the project used a CSV file that already contained
+a CO\_level column, but nobody recorded how it was built. When we checked it, rows with missing
+CO\_GT had been labelled Very low, apparently because the sentinel value $-200$ fell into the
+lowest bin. In this version the bins are written down in the code, and rows with missing CO\_GT
+are removed instead of being kept with a guessed label. That removes 1,683 rows, 18.0\% of the
+data, leaving 7,674 rows for modelling.
+
+\begin{table}[h]
+\centering\small
+\caption{CO level bins on CO\_GT in mg/m$^3$, with the number of rows in each level.}
+\label{tab:bins}
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+\rowcolor{navy!8} \textbf{CO level} & \textbf{CO\_GT range} & \textbf{Rows} & \textbf{Share} \\
+\midrule
+Very low   & below 1      & 1,556 & 20.3\% \\
+Low        & 1 up to 2    & 2,569 & 33.5\% \\
+Moderate   & 2 up to 4    & 2,660 & 34.7\% \\
+High       & 4 up to 6    &   724 &  9.4\% \\
+Very High  & 6 or more    &   165 &  2.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Missing values.} After replacing $-200$ with NaN, NMHC\_GT turns out to be missing in
+8,443 of 9,357 values (90.2\%). A column that empty carries almost no information, and filling
+it would mean inventing most of its values, so columns with more than 80\% missing data are
+dropped by rule. That removes NMHC\_GT and nothing else. Gaps in the remaining features are
+filled with column medians, computed on the training rows only.
+
+\textbf{Columns not used as inputs.} Date and Time are left out. CO\_GT is also left out of the
+feature set, even though it stays in the cleaned table. The target is built from CO\_GT, so
+using it as an input would let a model learn the bin edges in Table~\ref{tab:bins} instead of
+learning anything about the sensors. This was the main mistake in the first version.
+
+\section{Methodology}
+\label{sec:method}
+The 7,674 rows are split once, before anything is fitted, into 5,371 training rows and 2,303
+test rows. The split is stratified, so each level keeps its share in both parts. Stratification
+matters here because Very High has only 165 rows in total. The random seed is fixed at 42.
+
+Each classifier sits inside a scikit learn pipeline~\cite{sklearn}. The pipeline fills missing
+values with the median, and for KNN also scales the features with MinMaxScaler. Because the
+pipeline is fitted on the training rows only, the test rows never influence the imputation or
+scaling values. Decision trees do not need scaling since their splits only depend on the order
+of values, so the first version's experiment with scaling a decision tree could not change its
+predictions. Table~\ref{tab:models} summarises the three setups.
+
+\begin{table}[h]
+\centering\small
+\caption{The three models. All use median imputation fitted on the training rows.}
+\label{tab:models}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\rowcolor{navy!8} \textbf{Model} & \textbf{Configuration} & \textbf{Scaled} \\
+\midrule
+Decision tree      & \texttt{DecisionTreeClassifier(random\_state=42)} & No \\
+Random forest      & \texttt{RandomForestClassifier(n\_estimators=200, n\_jobs=-1, random\_state=42)} & No \\
+K nearest neighbors& \texttt{KNeighborsClassifier(n\_neighbors=3)} inside the pipeline & Yes, MinMax \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We report accuracy together with precision, recall and F1 averaged with weights equal to the
+class sizes. In a multiclass problem the micro averaged precision and recall are both equal to
+accuracy, so they add no information. The first version reported micro averages, which is why
+its precision and recall columns were identical for every model. All metric calls and confusion
+matrices in this version use the order \texttt{(y\_true, y\_pred)}.
+
+\section{Results}
+\label{sec:results}
+Table~\ref{tab:results} and Figures~\ref{fig:acc} and~\ref{fig:prf} show the outcome. The random
+forest is the best model, reaching 0.8137 test accuracy and a weighted F1 of 0.8134. KNN is
+second at 0.7794. The single decision tree reaches only 0.7416 on the test set even though it
+scores 0.9987 on the training rows. That gap is the clearest sign of overfitting in this study:
+the tree memorises the training hours instead of learning rules that transfer.
+
+\begin{table}[h]
+\centering\small
+\caption{Results after the fixes. Test metrics are weighted averages.}
+\label{tab:results}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\rowcolor{navy!8} \textbf{Model} & \textbf{Train acc.} & \textbf{Test acc.} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Decision tree       & 0.9987 & 0.7416 & 0.7414 & 0.7416 & 0.7414 \\
+\textbf{Random forest} & 0.9987 & \textbf{0.8137} & \textbf{0.8149} & \textbf{0.8137} & \textbf{0.8134} \\
+K nearest neighbors & 0.8963 & 0.7794 & 0.7813 & 0.7794 & 0.7793 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/accuracy_comparison.png}
+\caption{Training and test accuracy for the three models. Both tree models fit the training rows
+almost perfectly, but the random forest keeps more of that performance on unseen rows.}
+\label{fig:acc}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/prf_comparison.png}
+\caption{Test precision, recall and F1, weighted by class size.}
+\label{fig:prf}
+\end{figure}
+
+Table~\ref{tab:perclass} breaks the random forest result down by level. The three common levels
+score between 0.80 and 0.85 F1. High and Very High are harder, with F1 values of 0.74 and 0.76.
+Very High also has the fewest test rows, 50, so its scores are the least stable.
+
+\begin{table}[h]
+\centering\small
+\caption{Random forest performance per CO level on the test set.}
+\label{tab:perclass}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\rowcolor{navy!8} \textbf{CO level} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+\midrule
+Very low  & 0.86 & 0.78 & 0.82 & 467 \\
+Low       & 0.78 & 0.83 & 0.80 & 771 \\
+Moderate  & 0.83 & 0.86 & 0.85 & 798 \\
+High      & 0.76 & 0.71 & 0.74 & 217 \\
+Very High & 0.83 & 0.70 & 0.76 &  50 \\
+\midrule
+Weighted average & 0.81 & 0.81 & 0.81 & 2,303 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/confusion_matrices.png}
+\caption{Confusion matrices on the test set. Rows are the true level, columns are the predicted level.}
+\label{fig:cm}
+\end{figure}
+
+The confusion matrices in Figure~\ref{fig:cm} tell the same story. The random forest has the most
+correct entries on the diagonal. Its remaining mistakes are mostly between neighbouring levels,
+for example Low predicted as Moderate. Those borderline hours sit near the bin edges in
+Table~\ref{tab:bins}, so some of this confusion is built into how the target was defined.
+
+\section{What was wrong, and what changed}
+\label{sec:fixes}
+Table~\ref{tab:oldnew} puts the old and new test accuracies side by side. The drop is largest
+for the decision tree, which went from a perfect score to 0.7416. That perfect score was never
+real. Since CO\_GT was one of the inputs, the tree only had to learn the bin thresholds and it
+scored 1.0000 on any split of the same data.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Test accuracy in the first version and after the fixes.}
+\label{tab:oldnew}
+\begin{tabular}{@{}l c c l@{}}
+\toprule
+\rowcolor{navy!8} \textbf{Model} & \textbf{First version} & \textbf{This version} & \textbf{Main reason for the change} \\
+\midrule
+Decision tree & 1.0000 & 0.7416 & CO\_GT removed from the inputs \\
+Random forest & 0.9968 & 0.8137 & CO\_GT removed from the inputs \\
+KNN           & 0.8857 & 0.7794 & Leakage removed, scaler now fitted on training rows only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The corrections, in the order they matter most:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item \textbf{Target leakage.} CO\_GT is no longer used as an input feature. It is only used to
+  build the target and to decide which rows must be dropped.
+\item \textbf{Preprocessing leakage.} Imputation and scaling now happen inside pipelines fitted
+  on the training rows. Before, the scaler was fitted on the whole dataset, and one scaler
+  object was reused for every column, keeping only the last fit.
+\item \textbf{Labels for missing rows.} The 1,683 rows with missing CO\_GT are dropped. Before,
+  they kept labels derived from the sentinel value and their CO\_GT was filled with the mean.
+\item \textbf{Metric order.} Precision, recall and the confusion matrices now use
+  \texttt{(y\_true, y\_pred)}. The first version passed them the other way round, which silently
+  transposed every confusion matrix.
+\item \textbf{Averaging.} Weighted precision, recall and F1 replace the micro averages, which
+  in a multiclass setting just repeat the accuracy.
+\item \textbf{One split.} There is now a single stratified split made before any fitting. The
+  first version split the data, scaled everything, then split again.
+\item \textbf{Columns by name.} Positional column slices such as \texttt{iloc[:, 2:14]} are gone.
+  They broke quietly whenever a column was dropped, and they excluded absolute humidity from
+  imputation altogether.
+\item \textbf{Reproducibility.} The data file is found locally or downloaded from UCI, the
+  random seeds are fixed, and dependencies are listed in \texttt{requirements.txt}. Running
+  \texttt{python air\_quality\_prediction.py} rebuilds every figure and the results table.
+\end{enumerate}
+
+\textbf{Limits of this study.} Splitting hourly sensor data at random puts similar neighbouring
+hours in both the training and test sets, so the test scores are probably optimistic compared
+with predicting on a future month. A split by time would be a stricter test, and sensor drift
+over the year of recording is another factor we did not model~\cite{uci}. The bin edges in
+Table~\ref{tab:bins} are our own choice since the original ones were never written down, and
+the Very High level (2.2\% of rows) could probably be improved with class weighting in future
+work.
+
+\section{Conclusion}
+From sensor readings alone, without access to the reference analyser, the CO level can be
+predicted with fairly good accuracy. The random forest does best at 0.8137 test accuracy,
+followed by KNN at 0.7794 and a single decision tree at 0.7416. The decision tree fits its
+training rows almost perfectly and then loses the most on unseen rows, which makes it the worst
+choice of the three despite looking perfect in our first version.
+
+That first version is also the main lesson here. Two small mistakes, using CO\_GT as an input and
+fitting the scaler on all rows, were enough to turn ordinary results into perfect looking ones.
+After fixing them, the project shrank from 133 notebook cells to a short notebook plus one script
+that anyone can rerun. For practical use we would still recommend the random forest, while
+keeping in mind that a time based test would give a more honest estimate for future data.
+
+\begin{thebibliography}{9}\small
+\bibitem{uci} De Vito, E., Massera, A., Poggi, M., et al. (2008).
+  \emph{Air Quality UCI Dataset}. UCI Machine Learning Repository.
+  \url{https://archive.ics.uci.edu/dataset/360/air+quality}
+\bibitem{epa} U.S. Environmental Protection Agency (2022).
+  \emph{Carbon Monoxide Pollution in Outdoor Air}.
+  \url{https://www.epa.gov/co-pollution}
+\bibitem{sklearn} Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python.
+  \emph{Journal of Machine Learning Research}, 12, 2825 to 2830.
+\end{thebibliography}
+
+\appendix
+\section{How to run everything}
+\begin{lstlisting}[language=bash]
+pip install -r requirements.txt
+python air_quality_prediction.py
+# This downloads the data if needed, then writes results/metrics.csv and the figures in report/figs/.
+# The notebook does the same steps interactively:
+jupyter notebook CSE422_Lab_Fall24_Section14_Group07_Project_Code.ipynb
+\end{lstlisting}
+
+\needspace{12\baselineskip}
+\section{Core pipeline code}
+\label{app:code}
+\begin{lstlisting}[language=Python]
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+# CO_GT is not in X. Split first, then fit everything on the training rows only.
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.30, random_state=42, stratify=y)
+
+models = {
+    "Random Forest": Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("model", RandomForestClassifier(n_estimators=200, n_jobs=-1,
+                                         random_state=42))]),
+    "KNN": Pipeline([   # KNN is the only model here that needs scaling
+        ("imputer", SimpleImputer(strategy="median")),
+        ("scaler", MinMaxScaler()),
+        ("model", KNeighborsClassifier(n_neighbors=3))]),
+}
+for name, pipe in models.items():
+    pipe.fit(X_train, y_train)
+    print(name, accuracy_score(y_test, pipe.predict(X_test)))
+\end{lstlisting}
+
+\end{document}

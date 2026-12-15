@@ -1,0 +1,21 @@
+# Datasets (auto-downloaded from UCI on first run)
+data/AirQualityUCI.csv
+data/AirQualityUCI.xlsx
+
+# Generated metrics + report figures are committed on purpose.
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/

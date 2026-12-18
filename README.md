@@ -92,7 +92,8 @@ file (semicolons between columns, commas as decimal marks) and a normal comma se
 work. On Google Colab you can upload the notebook alone and run it, since the data downloads
 itself.
 
-To rebuild the report:
+To rebuild the report (this needs a LaTeX installation such as MiKTeX or TeX Live, with
+`pdflatex` on your PATH; run it twice so the contents list and references settle):
 
 ```bash
 cd report

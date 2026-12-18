@@ -84,9 +84,9 @@ def find_or_download_data(explicit: Path | None = None) -> Path:
     dest = DATA_CANDIDATES[0]
     dest.parent.mkdir(parents=True, exist_ok=True)
     print(f"Dataset not found locally. Downloading from {UCI_URL}")
-    with urllib.request.urlopen(UCI_URL, timeout=120) as response:
-        with zipfile.ZipFile(io.BytesIO(response.read())) as archive:
-            archive.extract("AirQualityUCI.csv", path=dest.parent)
+    with urllib.request.urlopen(UCI_URL, timeout=120) as response, \
+            zipfile.ZipFile(io.BytesIO(response.read())) as archive:
+        archive.extract("AirQualityUCI.csv", path=dest.parent)
     return dest
 
 
@@ -113,11 +113,14 @@ def prepare(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict]:
 
     # Target: derive from CO_GT if absent (original UCI file has no CO_level).
     if TARGET not in df.columns:
+        if "CO_GT" not in df.columns:
+            raise ValueError(f"Cannot derive {TARGET}: no CO_GT column in the input file")
         df[TARGET] = pd.cut(df["CO_GT"], bins=CO_EDGES, labels=CO_LEVELS, right=False)
     # Rows with missing CO_GT have an unreliable/underivable label -> drop them
     # (the original notebook filled CO_GT with the mean and kept those labels).
+    # A pre-labelled file without CO_GT drops only on the missing-label check.
     before = len(df)
-    df = df.dropna(subset=["CO_GT", TARGET]).copy()
+    df = df.dropna(subset=[c for c in ("CO_GT", TARGET) if c in df.columns]).copy()
     info["rows_dropped_missing_co_gt"] = before - len(df)
 
     # Drop any column that is >80% missing (this drops NMHC_GT, ~90% missing).
@@ -141,7 +144,10 @@ def prepare(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict]:
 
 def build_models() -> dict[str, Pipeline]:
     """One factory: imputation (+ scaling for KNN only), fitted later on train."""
-    imputer = lambda: SimpleImputer(strategy="median")  # noqa: E731
+
+    def imputer() -> SimpleImputer:
+        return SimpleImputer(strategy="median")
+
     return {
         "Decision Tree": Pipeline([
             ("imputer", imputer()),
@@ -193,7 +199,8 @@ def save_figures(X, y, results, predictions, y_test, fig_dir: Path) -> None:
     fig.tight_layout(); fig.savefig(fig_dir / "target_distribution.png", dpi=200); plt.close(fig)
 
     # Feature distributions (all numeric features, one compact figure)
-    fig, axes = plt.subplots(3, 4, figsize=(14, 8))
+    n_rows = (len(X.columns) + 3) // 4
+    fig, axes = plt.subplots(n_rows, 4, figsize=(14, 8 * n_rows / 3))
     for ax, col in zip(axes.flat, X.columns):
         sns.histplot(X[col].dropna(), kde=True, ax=ax, color="#2a9d8f")
         ax.set_title(col, fontsize=10)
@@ -234,8 +241,9 @@ def save_figures(X, y, results, predictions, y_test, fig_dir: Path) -> None:
     fig.tight_layout(); fig.savefig(fig_dir / "prf_comparison.png", dpi=200); plt.close(fig)
 
     # Confusion matrices (correct order: rows=true, cols=predicted)
-    fig, axes = plt.subplots(1, len(predictions), figsize=(6 * len(predictions), 5))
-    for ax, (name, pred) in zip(axes, predictions.items()):
+    fig, axes = plt.subplots(1, len(predictions), figsize=(6 * len(predictions), 5),
+                             squeeze=False)
+    for ax, (name, pred) in zip(axes.flat, predictions.items()):
         cm = confusion_matrix(y_test, pred, labels=CO_LEVELS)
         sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", cbar=False, ax=ax,
                     xticklabels=CO_LEVELS, yticklabels=CO_LEVELS)

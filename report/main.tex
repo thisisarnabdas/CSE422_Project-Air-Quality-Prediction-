@@ -154,7 +154,7 @@ source of the ground truth values.
 \midrule
 CO\_GT        & mg/m$^3$        & True CO concentration from the reference analyser \\
 PT08\_S1\_CO  & none             & Sensor response for CO \\
-NMHC\_GT      & $\mu$g/m$^3$     & True non methanic hydrocarbons. Dropped later because about 90\% of its values are missing \\
+NMHC\_GT      & $\mu$g/m$^3$     & True non-methanic hydrocarbons. Dropped later because about 90\% of its values are missing \\
 C6H6\_GT      & $\mu$g/m$^3$     & True benzene concentration \\
 PT08\_S2\_NMHC& none             & Sensor response for NMHC \\
 Nox\_GT       & ppb              & True nitrogen oxides \\
@@ -179,7 +179,7 @@ tail. That is why the median, rather than the mean, is used for filling gaps lat
 
 Figure~\ref{fig:corr} gives the correlations between features. Benzene and the NMHC sensor move
 almost together ($r \approx 0.98$), as do the CO sensor and the ozone sensor ($r \approx 0.90$).
-Temperature and relative humidity move in opposite directions ($r \approx -0.58$). This overlap
+Temperature and relative humidity move in opposite directions ($r \approx -0.57$). This overlap
 is expected since traffic emits several of these pollutants at the same time. Tree based models
 handle correlated inputs well, which is one reason KNN does worse here.
 
@@ -238,8 +238,9 @@ learning anything about the sensors. This was the main mistake in the first vers
 
 \section{Methodology}
 \label{sec:method}
-The 7,674 rows are split once, before anything is fitted, into 5,371 training rows and 2,303
-test rows. The split is stratified, so each level keeps its share in both parts. Stratification
+The 7,674 rows are split once, before imputation or scaling is fitted, into 5,371 training rows
+and 2,303 test rows. (The $>$80\% column screen in Section~\ref{sec:prep} is applied beforehand;
+it is unsupervised, and applied to the training rows alone it drops the same single column.) The split is stratified, so each level keeps its share in both parts. Stratification
 matters here because Very High has only 165 rows in total. The random seed is fixed at 42.
 
 Each classifier sits inside a scikit learn pipeline~\cite{sklearn}. The pipeline fills missing
@@ -386,7 +387,8 @@ The corrections, in the order they matter most:
   imputation altogether.
 \item \textbf{Reproducibility.} The data file is found locally or downloaded from UCI, the
   random seeds are fixed, and dependencies are listed in \texttt{requirements.txt}. Running
-  \texttt{python air\_quality\_prediction.py} rebuilds every figure and the results table.
+  \texttt{python air\_\allowbreak quality\_\allowbreak prediction.py} rebuilds every figure and
+  the results table.
 \end{enumerate}
 
 \textbf{Limits of this study.} Splitting hourly sensor data at random puts similar neighbouring

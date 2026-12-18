@@ -114,7 +114,10 @@ report/figs/                                              figures used in the re
 ## How the modelling works
 
 The data is split once, 70% training and 30% test, with stratification so that every CO level
-appears in both parts in the same proportion. Nothing is fitted before this split.
+appears in both parts in the same proportion. Imputation and scaling are fitted after this
+split, on the training rows only. The one unsupervised decision made beforehand is dropping
+columns that are more than 80% missing (above); computed on the training rows alone it drops
+the same single column, NMHC_GT.
 
 Each model is a pipeline. The first step fills missing values with the column median, calculated
 on the training rows only. K nearest neighbors also gets a MinMaxScaler step, because it measures

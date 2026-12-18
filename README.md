@@ -82,8 +82,10 @@ Then either run the script, which downloads the dataset if it is not already in 
 python air_quality_prediction.py
 ```
 
-or open the notebook and run all cells. The script writes the results table to
-`results/metrics.csv` and saves the figures in `report/figs/`.
+or open the notebook and run all cells (for local notebook use you also need Jupyter, which
+is commented out in `requirements.txt` as optional: `pip install jupyterlab nbconvert`).
+The script writes the results table to `results/metrics.csv` and saves the figures in
+`report/figs/`.
 
 If you already have a copy of `AirQualityUCI.csv`, put it in `data/`. Both the original UCI
 file (semicolons between columns, commas as decimal marks) and a normal comma separated file

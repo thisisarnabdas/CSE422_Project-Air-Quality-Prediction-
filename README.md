@@ -5,8 +5,8 @@ gas sensor measurements in the [Air Quality UCI dataset](https://archive.ics.uci
 We tried three classifiers: a decision tree, a random forest and K nearest neighbors.
 The random forest worked best.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python&logoColor=white)
-![scikit learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange?style=flat-square&logo=scikit-learn&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue?style=flat-square&logo=python&logoColor=white)
+![scikit learn](https://img.shields.io/badge/scikit--learn-1.9%2B-orange?style=flat-square&logo=scikit-learn&logoColor=white)
 ![Dataset](https://img.shields.io/badge/Dataset-UCI%20Air%20Quality-teal?style=flat-square&logo=open-access&logoColor=white)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
 [![Report](https://img.shields.io/badge/Report-LaTeX%20PDF-darkgreen?style=flat-square)](report/main.pdf)

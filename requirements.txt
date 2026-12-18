@@ -1,10 +1,11 @@
 # Air Quality Prediction - CSE 422
-# Python 3.10+ recommended (tested with 3.11 / 3.13)
-numpy>=1.24
-pandas>=2.0
-matplotlib>=3.7
-seaborn>=0.13
-scikit-learn>=1.3
+# Python 3.11+ required (pandas 3.1+, scikit-learn 1.9+ and matplotlib 3.11+ all need it);
+# tested with the latest versions below on Python 3.11 and 3.13
+numpy>=2.4
+pandas>=3.1
+matplotlib>=3.11
+seaborn>=0.13.2
+scikit-learn>=1.9
 # Optional: only needed to execute the notebook outside Colab
 # jupyterlab
 # nbconvert

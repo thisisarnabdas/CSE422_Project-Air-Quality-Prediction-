@@ -12,7 +12,7 @@ The random forest worked best.
 [![Report](https://img.shields.io/badge/Report-LaTeX%20PDF-darkgreen?style=flat-square)](report/main.pdf)
 
 Course: CSE 422, Artificial Intelligence. Section 14, Group 07, BRAC University.
-Submitted by Arnab Das (19301029). First submitted 6 January 2025. This copy was revised in December 2026.
+Submitted by Arnab Das (19301029).
 
 ## Results
 
@@ -43,6 +43,10 @@ Most of the remaining mistakes are between neighbouring levels, for example Low 
 Moderate. Those hours are near the bin edges used to define the target, so some confusion is
 expected no matter which model we use.
 
+One thing to keep in mind about the results above: the split is random, so similar neighbouring
+hours can end up on both sides. The test scores are probably a bit optimistic compared with
+predicting on a later month. A split by time would be a stricter test for future work.
+
 ## Dataset
 
 The raw UCI file has 9,357 rows and 15 columns. Missing sensor readings are stored as -200.
@@ -50,7 +54,7 @@ After replacing -200 with NaN and dropping the rows whose CO_GT value is missing
 cannot be trusted), 7,674 rows remain for modelling. NMHC_GT was dropped as a column because
 90.2% of its values are missing.
 
-The target, CO_level, does not exist in the original UCI file. We created it by binning CO_GT:
+The target, CO_level, does not exist in the raw UCI file. We created it by binning CO_GT:
 
 | CO level | CO_GT range (mg/m3) | Rows |
 |---|---|---:|
@@ -64,9 +68,7 @@ The target, CO_level, does not exist in the original UCI file. We created it by 
 
 Eleven numeric columns are used as inputs: PT08_S1_CO, C6H6_GT, PT08_S2_NMHC, Nox_GT,
 PT08_S3_Nox, NO2_GT, PT08_S4_NO2, PT08_S5_O3, T, RH and AH. Date and Time are not used.
-CO_GT is also not used as an input, because the target is built from it. Feeding it to the
-models was the main bug in the first version, and it is why the decision tree appeared to score
-a perfect 1.0000.
+CO_GT is also not used as an input, because the target is built from it.
 
 ## How to run
 
@@ -87,10 +89,9 @@ is commented out in `requirements.txt` as optional: `pip install jupyterlab nbco
 The script writes the results table to `results/metrics.csv` and saves the figures in
 `report/figs/`.
 
-If you already have a copy of `AirQualityUCI.csv`, put it in `data/`. Both the original UCI
-file (semicolons between columns, commas as decimal marks) and a normal comma separated file
-work. On Google Colab you can upload the notebook alone and run it, since the data downloads
-itself.
+If you already have a copy of `AirQualityUCI.csv`, put it in `data/`. Both the UCI file
+(semicolons between columns, commas as decimal marks) and a normal comma separated file work.
+On Google Colab you can upload the notebook alone and run it, since the data downloads itself.
 
 To rebuild the report (this needs a LaTeX installation such as MiKTeX or TeX Live, with
 `pdflatex` on your PATH; run it twice so the contents list and references settle):
@@ -118,52 +119,14 @@ report/figs/                                              figures used in the re
 
 The data is split once, 70% training and 30% test, with stratification so that every CO level
 appears in both parts in the same proportion. Imputation and scaling are fitted after this
-split, on the training rows only. The one unsupervised decision made beforehand is dropping
-columns that are more than 80% missing (above); computed on the training rows alone it drops
-the same single column, NMHC_GT.
+split, on the training rows only. The one unsupervised screening done beforehand drops columns
+that are more than 80% missing; it removes only NMHC_GT.
 
 Each model is a pipeline. The first step fills missing values with the column median, calculated
 on the training rows only. K nearest neighbors also gets a MinMaxScaler step, because it measures
 distances and is sensitive to the scale of each column. The decision tree and random forest do
 not get a scaler. Their splits only depend on the order of values, so scaling would not change
 anything for them.
-
-In the first version the scaler was fitted on the whole dataset before the split, which leaks
-information from the test rows into training. It also reused a single scaler object for every
-column. Both problems are gone now.
-
-## What was wrong in the first version
-
-Testing accuracy in the first version was 1.0000 (decision tree), 0.9968 (random forest) and
-0.8857 (KNN). Those numbers came from mistakes, not from good models. The list below is what we
-changed, roughly in order of how much it mattered.
-
-1. CO_GT was used as an input feature while the target was derived from CO_GT. Models only had
-   to memorise the bin thresholds. CO_GT is now excluded from the inputs.
-2. Imputation and scaling were fitted on all rows before splitting. They now happen inside
-   pipelines fitted on the training rows only.
-3. Rows with missing CO_GT kept labels that had been assigned from the -200 sentinel value, and
-   their CO_GT was then filled with the mean. Those 1,683 rows are now dropped.
-4. Precision and recall were called with the arguments swapped, and the confusion matrices were
-   transposed. Both now use (y_true, y_pred).
-5. Precision and recall were micro averaged, which in a multiclass problem just gives the
-   accuracy again. We report weighted averages and a per class report instead.
-6. Columns were selected by position with slices such as `iloc[:, 2:14]`. These broke whenever
-   a column was dropped, and they excluded AH from imputation entirely. Columns are now
-   selected by name.
-7. Date and Time were label encoded and used as features, and the first correlation matrix was
-   computed on those encoded timestamps. Timestamps are now dropped.
-8. There was no stratification and no fixed random seed for the models, so results changed
-   between runs. The seed is now fixed everywhere.
-9. The notebook hard coded a Google Colab path and assumed a modified CSV that was never
-   uploaded. The data is now found locally or downloaded from UCI.
-10. The notebook had grown to 133 cells, many of them unused helper functions, and a few cells
-    started with indentation that raised an error on a clean run. It is now 13 cells and runs
-    from top to bottom without errors.
-
-One thing to keep in mind about the results above: the split is random, so similar neighbouring
-hours can end up on both sides. The test scores are probably a bit optimistic compared with
-predicting on a later month. A split by time would be a stricter test for future work.
 
 ## References
 

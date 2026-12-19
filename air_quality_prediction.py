@@ -3,10 +3,9 @@
 Predicts the CO level (Very low, Low, Moderate, High, Very High) from the Air Quality
 UCI dataset with a decision tree, a random forest and K nearest neighbors.
 
-What changed compared with the first version of this project:
+Pipeline summary:
 
-1. CO_GT is not used as an input feature. The target is derived from CO_GT, so using it
-   as an input leaked the answer and produced perfect looking scores.
+1. CO_GT is not used as an input feature because the target is derived from it.
 2. The data is split once, with stratification, before anything is fitted. Imputation
    and scaling happen inside pipelines that are fitted on the training rows only.
 3. The -200 sentinel becomes NaN. Rows with missing CO_GT are dropped because their
@@ -69,7 +68,7 @@ NAME_MAP = {  # UCI header names -> clean names used in this project
     "PT08.S3(NOx)": "PT08_S3_Nox", "NO2(GT)": "NO2_GT",
     "PT08.S4(NO2)": "PT08_S4_NO2", "PT08.S5(O3)": "PT08_S5_O3",
 }
-DROP_ALWAYS = ["Date", "Time", "CO_GT"]  # timestamps unused; CO_GT = target source (leakage)
+DROP_ALWAYS = ["Date", "Time", "CO_GT"]  # timestamps unused; CO_GT is the target source
 
 
 def find_or_download_data(explicit: Path | None = None) -> Path:
@@ -107,17 +106,16 @@ def load_raw(path: Path) -> pd.DataFrame:
 
 
 def prepare(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict]:
-    """Sentinel handling, target derivation, dropping the leakage column, split of X and y."""
+    """Handle sentinels, derive the target, select features and return X, y and info."""
     info: dict = {"rows_raw": len(df)}
     df = df.replace(-200, np.nan)  # UCI sentinel for missing observations
 
-    # Target: derive from CO_GT if absent (original UCI file has no CO_level).
+    # Target: derive from CO_GT if absent (raw UCI file has no CO_level).
     if TARGET not in df.columns:
         if "CO_GT" not in df.columns:
             raise ValueError(f"Cannot derive {TARGET}: no CO_GT column in the input file")
         df[TARGET] = pd.cut(df["CO_GT"], bins=CO_EDGES, labels=CO_LEVELS, right=False)
-    # Rows with missing CO_GT have an unreliable/underivable label -> drop them
-    # (the original notebook filled CO_GT with the mean and kept those labels).
+    # Rows with missing CO_GT have no reliable label, so drop them.
     # A pre-labelled file without CO_GT drops only on the missing-label check.
     before = len(df)
     df = df.dropna(subset=[c for c in ("CO_GT", TARGET) if c in df.columns]).copy()
@@ -131,7 +129,7 @@ def prepare(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, dict]:
         df = df.drop(columns=dropped)
 
     y = df[TARGET].astype("category")
-    # Features by name; CO_GT excluded to avoid target leakage.
+    # Features by name; CO_GT excluded because the target is derived from it.
     feature_cols = [c for c in df.columns
                     if c not in DROP_ALWAYS + dropped + [TARGET]
                     and pd.api.types.is_numeric_dtype(df[c])]

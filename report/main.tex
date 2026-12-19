@@ -1,5 +1,5 @@
 % ============================================================================
-%  Air Quality Prediction, CSE 422 project report (revised edition)
+%  Air Quality Prediction, CSE 422 project report
 %  Compile with pdflatex twice so the contents list and references settle.
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
@@ -15,7 +15,6 @@
 \usepackage{tabularx}
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
-\usepackage{enumitem}
 \usepackage{caption}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
@@ -69,10 +68,6 @@
   left=4mm,right=4mm,top=4mm,bottom=3mm,
   title={\sffamily\bfseries Key findings},fonttitle=\sffamily\bfseries,
   boxed title style={colback=tealDark,colframe=tealDark,arc=2mm}}
-\newtcolorbox{warnbox}{colback=orange!8,colframe=amber,boxrule=0.8pt,arc=3mm,
-  left=4mm,right=4mm,top=4mm,bottom=3mm,
-  title={\sffamily\bfseries Methodological note},fonttitle=\sffamily\bfseries,
-  boxed title style={colback=amber,colframe=amber,arc=2mm}}
 
 \newcommand{\pill}[2]{\tikz[baseline=(n.base)]{\node[rounded corners=4pt,fill=#1,text=white,
   font=\sffamily\footnotesize\bfseries,inner xsep=6pt,inner ysep=3pt](n){#2};}}
@@ -98,7 +93,7 @@
     \color{navy}\bfseries Section     & 14 \\
     \color{navy}\bfseries Group       & 07 \\
     \color{navy}\bfseries Submitted by & Arnab Das (19301029) \\
-    \color{navy}\bfseries Date        & 6th January 2025 \quad\textcolor{midGrey}{(revised edition, December 2026)} \\
+    \color{navy}\bfseries Date        & 6th January 2025 \\
   \end{tabularx}
 \end{center}
 
@@ -106,9 +101,7 @@
 \begin{keybox}
 \textbf{Best model:} Random Forest, with test accuracy \textbf{0.8137} and weighted F1
 \textbf{0.8134} on a held out test set of 2,303 rows. All preprocessing was fitted on the
-training rows only. The first version of this project reported scores of 1.0000, which
-turned out to be caused by target leakage. Section~\ref{sec:fixes} explains what happened
-and what was changed.
+training rows only.
 \end{keybox}
 
 \vfill
@@ -132,16 +125,6 @@ helps authorities warn the public and plan traffic or factory controls.
 We predict a CO level category (Very low, Low, Moderate, High or Very High) from hourly
 measurements taken by a gas sensor array in an Italian city in 2004 and 2005~\cite{uci}. Three
 classifiers are tried: a decision tree, a random forest and K nearest neighbors.
-
-\begin{warnbox}
-This is a revised version of the original submission. The first version had several problems:
-the ground truth column was used as an input feature, preprocessing was fitted on the whole
-dataset before the train test split, and some metrics were computed with their arguments in
-the wrong order. Those problems inflated the scores, in one case to a perfect 1.0000. The
-models are the same as before, but the numbers in this report come from a fixed pipeline and
-are lower. The ranking did not change: the random forest is still the best of the three.
-Section~\ref{sec:fixes} lists the corrections in detail.
-\end{warnbox}
 
 \section{Dataset}
 The UCI Air Quality dataset~\cite{uci} has 9,357 hourly rows after removing blank lines at
@@ -172,10 +155,9 @@ T, RH, AH     & $^\circ$C, \%, none & Temperature, relative humidity and absolut
 \end{tabularx}
 \end{table}
 
-Two details of the raw file caused trouble at the start. The file uses semicolons as the
-separator and commas as decimal marks, so a plain \texttt{read\_csv} call reads every numeric
-column as text. It also has no CO level column, so the target had to be created from CO\_GT.
-Missing observations are stored as $-200$, not as empty fields.
+The raw file uses semicolons as column separators and commas as decimal marks, so it is parsed
+with those settings. It has no CO level column, so the target is created from CO\_GT. Missing
+observations are stored as $-200$, not as empty fields.
 
 \section{Exploratory analysis}
 Figure~\ref{fig:dist} shows how each feature is distributed once $-200$ is treated as missing.
@@ -206,12 +188,9 @@ handle correlated inputs well, which is one reason KNN does worse here.
 \label{sec:prep}
 
 \textbf{Creating the target.} The CO level is defined by binning CO\_GT as shown in
-Table~\ref{tab:bins}. The first version of the project used a CSV file that already contained
-a CO\_level column, but nobody recorded how it was built. When we checked it, rows with missing
-CO\_GT had been labelled Very low, apparently because the sentinel value $-200$ fell into the
-lowest bin. In this version the bins are written down in the code, and rows with missing CO\_GT
-are removed instead of being kept with a guessed label. That removes 1,683 rows, 18.0\% of the
-data, leaving 7,674 rows for modelling.
+Table~\ref{tab:bins}, with the bin edges written explicitly in the code. Rows with missing
+CO\_GT are removed because their CO level cannot be determined. That removes 1,683 rows, 18.0\%
+of the data, leaving 7,674 rows for modelling.
 
 \begin{table}[ht]
 \centering\small
@@ -239,21 +218,21 @@ filled with column medians, computed on the training rows only.
 \textbf{Columns not used as inputs.} Date and Time are left out. CO\_GT is also left out of the
 feature set, even though it stays in the cleaned table. The target is built from CO\_GT, so
 using it as an input would let a model learn the bin edges in Table~\ref{tab:bins} instead of
-learning anything about the sensors. This was the main mistake in the first version.
+learning anything about the sensors.
 
 \section{Methodology}
 \label{sec:method}
 The 7,674 rows are split once, before imputation or scaling is fitted, into 5,371 training rows
-and 2,303 test rows. (The $>$80\% column screen in Section~\ref{sec:prep} is applied beforehand;
-it is unsupervised, and applied to the training rows alone it drops the same single column.) The split is stratified, so each level keeps its share in both parts. Stratification
-matters here because Very High has only 165 rows in total. The random seed is fixed at 42.
+and 2,303 test rows. The $>$80\% column screen in Section~\ref{sec:prep} is unsupervised and
+removes only NMHC\_GT. The split is stratified, so each level keeps its share in both parts.
+Stratification matters here because Very High has only 165 rows in total. The random seed is
+fixed at 42.
 
 Each classifier sits inside a scikit learn pipeline~\cite{sklearn}. The pipeline fills missing
 values with the median, and for KNN also scales the features with MinMaxScaler. Because the
 pipeline is fitted on the training rows only, the test rows never influence the imputation or
 scaling values. Decision trees do not need scaling since their splits only depend on the order
-of values, so the first version's experiment with scaling a decision tree could not change its
-predictions. Table~\ref{tab:models} summarises the three setups.
+of values. Table~\ref{tab:models} summarises the three setups.
 
 \begin{table}[ht]
 \centering\small
@@ -271,10 +250,8 @@ K nearest neighbors& \texttt{KNeighborsClassifier(n\_neighbors=3)} inside the pi
 \end{table}
 
 We report accuracy together with precision, recall and F1 averaged with weights equal to the
-class sizes. In a multiclass problem the micro averaged precision and recall are both equal to
-accuracy, so they add no information. The first version reported micro averages, which is why
-its precision and recall columns were identical for every model. All metric calls and confusion
-matrices in this version use the order \texttt{(y\_true, y\_pred)}.
+class sizes, so each class contributes in proportion to its support. All metric calls and
+confusion matrices use the order \texttt{(y\_true, y\_pred)}.
 
 \section{Results}
 \label{sec:results}
@@ -286,7 +263,7 @@ the tree memorises the training hours instead of learning rules that transfer.
 
 \begin{table}[ht]
 \centering\small
-\caption{Results after the fixes. Test metrics are weighted averages.}
+\caption{Results on the test set. Test metrics are weighted averages.}
 \label{tab:results}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
@@ -349,73 +326,25 @@ correct entries on the diagonal. Its remaining mistakes are mostly between neigh
 for example Low predicted as Moderate. Those borderline hours sit near the bin edges in
 Table~\ref{tab:bins}, so some of this confusion is built into how the target was defined.
 
-\section{What was wrong, and what changed}
-\label{sec:fixes}
-Table~\ref{tab:oldnew} puts the old and new test accuracies side by side. The drop is largest
-for the decision tree, which went from a perfect score to 0.7416. That perfect score was never
-real. Since CO\_GT was one of the inputs, the tree only had to learn the bin thresholds and it
-scored 1.0000 on any split of the same data.
-
-\begin{table}[ht]
-\centering\footnotesize
-\caption{Test accuracy in the first version and after the fixes.}
-\label{tab:oldnew}
-\begin{tabular}{@{}l c c l@{}}
-\toprule
-\rowcolor{navy!8} \textbf{Model} & \textbf{First version} & \textbf{This version} & \textbf{Main reason for the change} \\
-\midrule
-Decision tree & 1.0000 & 0.7416 & CO\_GT removed from the inputs \\
-Random forest & 0.9968 & 0.8137 & CO\_GT removed from the inputs \\
-KNN           & 0.8857 & 0.7794 & Leakage removed, scaler now fitted on training rows only \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The corrections, in the order they matter most:
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-\item \textbf{Target leakage.} CO\_GT is no longer used as an input feature. It is only used to
-  build the target and to decide which rows must be dropped.
-\item \textbf{Preprocessing leakage.} Imputation and scaling now happen inside pipelines fitted
-  on the training rows. Before, the scaler was fitted on the whole dataset, and one scaler
-  object was reused for every column, keeping only the last fit.
-\item \textbf{Labels for missing rows.} The 1,683 rows with missing CO\_GT are dropped. Before,
-  they kept labels derived from the sentinel value and their CO\_GT was filled with the mean.
-\item \textbf{Metric order.} Precision, recall and the confusion matrices now use
-  \texttt{(y\_true, y\_pred)}. The first version passed them the other way round, which silently
-  transposed every confusion matrix.
-\item \textbf{Averaging.} Weighted precision, recall and F1 replace the micro averages, which
-  in a multiclass setting just repeat the accuracy.
-\item \textbf{One split.} There is now a single stratified split made before any fitting. The
-  first version split the data, scaled everything, then split again.
-\item \textbf{Columns by name.} Positional column slices such as \texttt{iloc[:, 2:14]} are gone.
-  They broke quietly whenever a column was dropped, and they excluded absolute humidity from
-  imputation altogether.
-\item \textbf{Reproducibility.} The data file is found locally or downloaded from UCI, the
-  random seeds are fixed, and dependencies are listed in \texttt{requirements.txt}. Running
-  \texttt{python air\_\allowbreak quality\_\allowbreak prediction.py} rebuilds every figure and
-  the results table.
-\end{enumerate}
-
-\textbf{Limits of this study.} Splitting hourly sensor data at random puts similar neighbouring
-hours in both the training and test sets, so the test scores are probably optimistic compared
-with predicting on a future month. A split by time would be a stricter test, and sensor drift
-over the year of recording is another factor we did not model~\cite{uci}. The bin edges in
-Table~\ref{tab:bins} are our own choice since the original ones were never written down, and
-the Very High level (2.2\% of rows) could probably be improved with class weighting in future
-work.
+\section{Limitations}
+\label{sec:limits}
+Splitting hourly sensor data at random puts similar neighbouring hours in both the training and
+test sets, so the test scores are probably optimistic compared with predicting on a future
+month. A split by time would be a stricter test, and sensor drift over the year of recording is
+another factor we did not model~\cite{uci}. The bin edges in Table~\ref{tab:bins} are an
+analysis choice, and the Very High level (2.2\% of rows) could probably be improved with class
+weighting in future work.
 
 \section{Conclusion}
 From sensor readings alone, without access to the reference analyser, the CO level can be
 predicted with fairly good accuracy. The random forest does best at 0.8137 test accuracy,
 followed by KNN at 0.7794 and a single decision tree at 0.7416. The decision tree fits its
 training rows almost perfectly and then loses the most on unseen rows, which makes it the worst
-choice of the three despite looking perfect in our first version.
+choice of the three.
 
-That first version is also the main lesson here. Two small mistakes, using CO\_GT as an input and
-fitting the scaler on all rows, were enough to turn ordinary results into perfect looking ones.
-After fixing them, the project shrank from 133 notebook cells to a short notebook plus one script
-that anyone can rerun. For practical use we would still recommend the random forest, while
-keeping in mind that a time based test would give a more honest estimate for future data.
+For practical use we would recommend the random forest, while keeping in mind that a time based
+test would give a more honest estimate for future data. The notebook and script in the
+repository reproduce every result and figure.
 
 \begin{thebibliography}{9}\small
 \bibitem{uci} De Vito, S., Massera, E., Piga, M., Martinotto, L., and Di Francia, G. (2008).

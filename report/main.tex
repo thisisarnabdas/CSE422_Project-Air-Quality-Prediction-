@@ -66,7 +66,7 @@
 
 \newtcolorbox{keybox}{colback=lightBg,colframe=tealDark,boxrule=0.8pt,arc=3mm,
   left=4mm,right=4mm,top=4mm,bottom=3mm,
-  title={\sffamily\bfseries Key findings},fonttitle=\sffamily\bfseries,
+  title={\sffamily\bfseries Main result},fonttitle=\sffamily\bfseries,
   boxed title style={colback=tealDark,colframe=tealDark,arc=2mm}}
 
 \newcommand{\pill}[2]{\tikz[baseline=(n.base)]{\node[rounded corners=4pt,fill=#1,text=white,
@@ -99,9 +99,9 @@
 
 \vspace{1.2cm}
 \begin{keybox}
-\textbf{Best model:} Random Forest, with test accuracy \textbf{0.8137} and weighted F1
-\textbf{0.8134} on a held out test set of 2,303 rows. All preprocessing was fitted on the
-training rows only.
+Our best model is the random forest. It reaches \textbf{0.8137} test accuracy and a weighted
+F1 of \textbf{0.8134} on 2,303 rows that were kept out of training. All preprocessing steps
+were fitted on the training rows only.
 \end{keybox}
 
 \vfill
@@ -116,21 +116,22 @@ Code: \texttt{CSE422\_Lab\_Fall24\_Section14\_Group07\_Project\_Code.ipynb} and
 \newpage
 
 \section{Introduction}
-Carbon monoxide is a colourless gas with no smell. It comes mostly from vehicles, factories
-and burning fuel. According to the U.S. Environmental Protection Agency (2022), CO binds to
-haemoglobin and reduces how much oxygen the blood can carry. People exposed to high levels
-get headaches and dizziness, and very high levels can be fatal. Knowing CO levels in advance
-helps authorities warn the public and plan traffic or factory controls.
+Carbon monoxide is colourless and has no smell. Most of it comes from vehicles, factories and
+burning fuel. According to the U.S. Environmental Protection Agency (2022), CO binds to
+haemoglobin and reduces how much oxygen the blood can carry. People exposed to high levels get
+headaches and dizziness, and very high levels can be fatal. Being able to estimate CO levels in
+advance would help authorities warn the public and plan traffic or factory controls.
 
-We predict a CO level category (Very low, Low, Moderate, High or Very High) from hourly
-measurements taken by a gas sensor array in an Italian city in 2004 and 2005~\cite{uci}. Three
-classifiers are tried: a decision tree, a random forest and K nearest neighbors.
+In this project we predict a CO level category (Very low, Low, Moderate, High or Very High)
+from hourly measurements recorded by a gas sensor array in an Italian city in 2004 and
+2005~\cite{uci}. We compare three classifiers: a decision tree, a random forest and K nearest
+neighbors.
 
 \section{Dataset}
-The UCI Air Quality dataset~\cite{uci} has 9,357 hourly rows after removing blank lines at
-the end of the file, and 15 columns. Table~\ref{tab:cols} lists the columns we used.
-Measurements come from metal oxide sensors together with a reference analyser, which is the
-source of the ground truth values.
+The UCI Air Quality dataset~\cite{uci} has 9,357 hourly rows after removing the blank lines at
+the end of the file, and 15 columns. Table~\ref{tab:cols} lists the columns we work with. The
+readings come from metal oxide sensors alongside a reference analyser, which provides the
+ground truth values.
 
 \begin{table}[ht]
 \centering\small
@@ -155,20 +156,21 @@ T, RH, AH     & $^\circ$C, \%, none & Temperature, relative humidity and absolut
 \end{tabularx}
 \end{table}
 
-The raw file uses semicolons as column separators and commas as decimal marks, so it is parsed
-with those settings. It has no CO level column, so the target is created from CO\_GT. Missing
-observations are stored as $-200$, not as empty fields.
+The raw file uses semicolons between columns and commas as decimal marks, so we parse it with
+those settings. There is no CO level column in the file, so we build the target from CO\_GT
+ourselves. Missing readings are marked with $-200$ rather than left empty.
 
 \section{Exploratory analysis}
-Figure~\ref{fig:dist} shows how each feature is distributed once $-200$ is treated as missing.
-Most pollutant columns are skewed to the right, meaning a few high pollution hours form a long
-tail. That is why the median, rather than the mean, is used for filling gaps later.
+Figure~\ref{fig:dist} shows the distribution of each feature once $-200$ is treated as missing.
+Most pollutant columns have a long right tail, which is why we use the median to fill gaps
+later instead of the mean.
 
-Figure~\ref{fig:corr} gives the correlations between features. Benzene and the NMHC sensor move
-almost together ($r \approx 0.98$), as do the CO sensor and the ozone sensor ($r \approx 0.90$).
-Temperature and relative humidity move in opposite directions ($r \approx -0.57$). This overlap
-is expected since traffic emits several of these pollutants at the same time. Tree based models
-handle correlated inputs well, which is one reason KNN does worse here.
+Figure~\ref{fig:corr} shows the correlations between features. Benzene and the NMHC sensor
+move almost together ($r \approx 0.98$), and the CO and ozone sensors do the same
+($r \approx 0.90$). Temperature and relative humidity go in opposite directions
+($r \approx -0.57$). This overlap is not surprising, since traffic releases several of these
+pollutants at once. Tree based models cope well with correlated inputs, which is one reason KNN
+does worse here.
 
 \begin{figure}[ht]
 \centering
@@ -187,10 +189,10 @@ handle correlated inputs well, which is one reason KNN does worse here.
 \section{Data preprocessing}
 \label{sec:prep}
 
-\textbf{Creating the target.} The CO level is defined by binning CO\_GT as shown in
-Table~\ref{tab:bins}, with the bin edges written explicitly in the code. Rows with missing
-CO\_GT are removed because their CO level cannot be determined. That removes 1,683 rows, 18.0\%
-of the data, leaving 7,674 rows for modelling.
+\textbf{Creating the target.} We define the CO level by binning CO\_GT as shown in
+Table~\ref{tab:bins}. The bin edges are written out explicitly in our code. We drop rows with
+missing CO\_GT because we cannot tell their CO level. That removes 1,683 rows (18.0\% of the
+data), leaving 7,674 rows for modelling.
 
 \begin{table}[ht]
 \centering\small
@@ -209,30 +211,31 @@ Very High  & 6 or more    &   165 &  2.2\% \\
 \end{tabular}
 \end{table}
 
-\textbf{Missing values.} After replacing $-200$ with NaN, NMHC\_GT turns out to be missing in
-8,443 of 9,357 values (90.2\%). A column that empty carries almost no information, and filling
-it would mean inventing most of its values, so columns with more than 80\% missing data are
-dropped by rule. That removes NMHC\_GT and nothing else. Gaps in the remaining features are
-filled with column medians, computed on the training rows only.
+\textbf{Missing values.} After turning $-200$ into NaN, NMHC\_GT is missing in 8,443 of 9,357
+values (90.2\%). A column that empty tells us very little, and filling it would mean making up
+most of its values, so we drop any column that is more than 80\% missing. Only NMHC\_GT goes.
+For the remaining features we fill gaps with the column median, calculated from the training
+rows only.
 
-\textbf{Columns not used as inputs.} Date and Time are left out. CO\_GT is also left out of the
-feature set, even though it stays in the cleaned table. The target is built from CO\_GT, so
-using it as an input would let a model learn the bin edges in Table~\ref{tab:bins} instead of
-learning anything about the sensors.
+\textbf{Columns not used as inputs.} We leave out Date and Time. We also leave out CO\_GT,
+even though it stays in the cleaned table, because the target is built from it. Using it as an
+input would let a model learn the bin edges in Table~\ref{tab:bins} rather than anything about
+the sensors.
 
 \section{Methodology}
 \label{sec:method}
-The 7,674 rows are split once, before imputation or scaling is fitted, into 5,371 training rows
-and 2,303 test rows. The $>$80\% column screen in Section~\ref{sec:prep} is unsupervised and
-removes only NMHC\_GT. The split is stratified, so each level keeps its share in both parts.
-Stratification matters here because Very High has only 165 rows in total. The random seed is
-fixed at 42.
+We split the 7,674 rows once, before fitting any imputation or scaling, into 5,371 training
+rows and 2,303 test rows. The split is stratified, so each CO level keeps its share on both
+sides. This matters especially for Very High, which has only 165 rows in total. We fix the
+random seed at 42 for reproducibility. The $>$80\% column check from Section~\ref{sec:prep}
+happens before the split; it does not use the labels and removes only NMHC\_GT.
 
-Each classifier sits inside a scikit learn pipeline~\cite{sklearn}. The pipeline fills missing
-values with the median, and for KNN also scales the features with MinMaxScaler. Because the
-pipeline is fitted on the training rows only, the test rows never influence the imputation or
-scaling values. Decision trees do not need scaling since their splits only depend on the order
-of values. Table~\ref{tab:models} summarises the three setups.
+Every classifier is wrapped in a scikit-learn pipeline~\cite{sklearn}. The first step fills
+missing values with the median, and for KNN a MinMaxScaler step comes next. Since each
+pipeline is fitted on the training rows only, the test rows have no say in the imputation or
+scaling values. We do not scale the tree models, because their splits only depend on the order
+of values, so scaling would make no difference to them. Table~\ref{tab:models} gives the three
+setups.
 
 \begin{table}[ht]
 \centering\small
@@ -249,21 +252,22 @@ K nearest neighbors& \texttt{KNeighborsClassifier(n\_neighbors=3)} inside the pi
 \end{tabularx}
 \end{table}
 
-We report accuracy together with precision, recall and F1 averaged with weights equal to the
-class sizes, so each class contributes in proportion to its support. All metric calls and
-confusion matrices use the order \texttt{(y\_true, y\_pred)}.
+We report accuracy along with precision, recall and F1 scores averaged with weights equal to
+class size, so each class counts in proportion to its support. All metric calls and confusion
+matrices use the order \texttt{(y\_true, y\_pred)}.
 
 \section{Results}
 \label{sec:results}
-Table~\ref{tab:results} and Figures~\ref{fig:acc} and~\ref{fig:prf} show the outcome. The random
-forest is the best model, reaching 0.8137 test accuracy and a weighted F1 of 0.8134. KNN is
-second at 0.7794. The single decision tree reaches only 0.7416 on the test set even though it
-scores 0.9987 on the training rows. That gap is the clearest sign of overfitting in this study:
-the tree memorises the training hours instead of learning rules that transfer.
+Table~\ref{tab:results} and Figures~\ref{fig:acc} and~\ref{fig:prf} show how the three models
+did. The random forest comes out on top with 0.8137 test accuracy and a weighted F1 of 0.8134,
+while KNN follows at 0.7794. The single decision tree reaches only 0.7416 on the test set even
+though it scores 0.9987 on the training rows. That gap is the clearest sign of overfitting in
+this study: the tree memorises the training hours instead of learning rules that carry over to
+new ones.
 
 \begin{table}[ht]
 \centering\small
-\caption{Results on the test set. Test metrics are weighted averages.}
+\caption{Results on the test set (weighted averages).}
 \label{tab:results}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
@@ -291,9 +295,9 @@ almost perfectly, but the random forest keeps more of that performance on unseen
 \label{fig:prf}
 \end{figure}
 
-Table~\ref{tab:perclass} breaks the random forest result down by level. The three common levels
-score between 0.80 and 0.85 F1. High and Very High are harder, with F1 values of 0.74 and 0.76.
-Very High also has the fewest test rows, 50, so its scores are the least stable.
+Table~\ref{tab:perclass} breaks the random forest's result down by CO level. The three common
+levels score between 0.80 and 0.85 F1. High and Very High are tougher, at 0.74 and 0.76. Very
+High also has the fewest test rows (50), so its scores are the least stable.
 
 \begin{table}[ht]
 \centering\small
@@ -321,30 +325,29 @@ Weighted average & 0.81 & 0.81 & 0.81 & 2,303 \\
 \label{fig:cm}
 \end{figure}
 
-The confusion matrices in Figure~\ref{fig:cm} tell the same story. The random forest has the most
-correct entries on the diagonal. Its remaining mistakes are mostly between neighbouring levels,
-for example Low predicted as Moderate. Those borderline hours sit near the bin edges in
-Table~\ref{tab:bins}, so some of this confusion is built into how the target was defined.
+The confusion matrices in Figure~\ref{fig:cm} tell a similar story. The random forest has the
+most entries on the diagonal, and most of its remaining errors are between neighbouring levels,
+such as Low predicted as Moderate. Hours like these sit near the bin edges in
+Table~\ref{tab:bins}, so some confusion is built into how we defined the target.
 
 \section{Limitations}
 \label{sec:limits}
-Splitting hourly sensor data at random puts similar neighbouring hours in both the training and
-test sets, so the test scores are probably optimistic compared with predicting on a future
-month. A split by time would be a stricter test, and sensor drift over the year of recording is
-another factor we did not model~\cite{uci}. The bin edges in Table~\ref{tab:bins} are an
-analysis choice, and the Very High level (2.2\% of rows) could probably be improved with class
-weighting in future work.
+We split hourly sensor data at random, so similar neighbouring hours end up in both the
+training and test sets. The test scores are probably a bit optimistic compared with predicting
+a future month. A split by time would be a stricter test, and we did not model sensor drift over
+the year of recording~\cite{uci}. The bin edges in Table~\ref{tab:bins} are our own choice, and
+the Very High level (2.2\% of rows) would probably benefit from class weighting in future work.
 
 \section{Conclusion}
-From sensor readings alone, without access to the reference analyser, the CO level can be
-predicted with fairly good accuracy. The random forest does best at 0.8137 test accuracy,
-followed by KNN at 0.7794 and a single decision tree at 0.7416. The decision tree fits its
-training rows almost perfectly and then loses the most on unseen rows, which makes it the worst
-choice of the three.
+Using only the sensor readings, without access to the reference analyser, we can predict the CO
+level with reasonably good accuracy. The random forest does best at 0.8137 test accuracy,
+followed by KNN at 0.7794 and the single decision tree at 0.7416. The decision tree fits its
+training rows almost perfectly and then loses the most on unseen rows, which makes it the
+weakest of the three.
 
-For practical use we would recommend the random forest, while keeping in mind that a time based
-test would give a more honest estimate for future data. The notebook and script in the
-repository reproduce every result and figure.
+For practical use we would still pick the random forest, though a time based test would give a
+more honest picture for future data. The notebook and script in the repository reproduce every
+result and figure.
 
 \begin{thebibliography}{9}\small
 \bibitem{uci} De Vito, S., Massera, E., Piga, M., Martinotto, L., and Di Francia, G. (2008).
@@ -363,7 +366,7 @@ repository reproduce every result and figure.
 pip install -r requirements.txt
 python air_quality_prediction.py
 # This downloads the data if needed, then writes results/metrics.csv and the figures in report/figs/.
-# The notebook does the same steps interactively:
+# The notebook walks through the same steps interactively:
 jupyter notebook CSE422_Lab_Fall24_Section14_Group07_Project_Code.ipynb
 \end{lstlisting}
 

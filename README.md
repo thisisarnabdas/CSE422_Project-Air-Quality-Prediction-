@@ -1,9 +1,10 @@
 # Air Quality Prediction
 
-This project predicts the CO level (Very low, Low, Moderate, High, Very High) from hourly
-gas sensor measurements in the [Air Quality UCI dataset](https://archive.ics.uci.edu/dataset/360/air+quality).
-We tried three classifiers: a decision tree, a random forest and K nearest neighbors.
-The random forest worked best.
+We use hourly readings from a gas sensor array to predict the CO level (Very low, Low,
+Moderate, High or Very High). The data comes from the
+[Air Quality UCI dataset](https://archive.ics.uci.edu/dataset/360/air+quality). We compared
+three classifiers: a decision tree, a random forest and K nearest neighbors. The random
+forest gave the best results.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue?style=flat-square&logo=python&logoColor=white)
 ![scikit learn](https://img.shields.io/badge/scikit--learn-1.9%2B-orange?style=flat-square&logo=scikit-learn&logoColor=white)
@@ -11,12 +12,12 @@ The random forest worked best.
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSE)
 [![Report](https://img.shields.io/badge/Report-LaTeX%20PDF-darkgreen?style=flat-square)](report/main.pdf)
 
-Course: CSE 422, Artificial Intelligence. Section 14, Group 07, BRAC University.
+This was our CSE 422 Artificial Intelligence project (Section 14, Group 07, BRAC University).
 Submitted by Arnab Das (19301029).
 
 ## Results
 
-Test set has 2,303 rows that the models never saw during training.
+We kept 2,303 rows aside as a test set, so none of the models saw them during training.
 
 | Model | Train accuracy | Test accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
@@ -24,37 +25,38 @@ Test set has 2,303 rows that the models never saw during training.
 | Random forest | 0.9987 | 0.8137 | 0.8149 | 0.8137 | 0.8134 |
 | K nearest neighbors (k = 3) | 0.8963 | 0.7794 | 0.7813 | 0.7794 | 0.7793 |
 
-Precision, recall and F1 are weighted by class size. The decision tree and random forest both fit
-the training rows almost perfectly. The tree then loses the most on unseen rows, which is what
-overfitting looks like in practice. The random forest keeps more of its training performance
+Precision, recall and F1 are weighted by class size. The decision tree and random forest both
+scored almost perfectly on the training data (0.9987). On unseen rows the decision tree drops
+to 0.7416, which is a clear case of overfitting. The random forest holds up better (0.8137)
 because it averages 200 trees.
 
 ![Train and test accuracy](report/figs/accuracy_comparison.png)
 
 ![Test precision recall and F1](report/figs/prf_comparison.png)
 
-Per class, the random forest gets F1 scores of 0.82 (Very low), 0.80 (Low), 0.85 (Moderate),
-0.74 (High) and 0.76 (Very High). Very High is the hardest level. It is also the rarest, with
-only 165 rows in the whole dataset and 50 rows in the test set.
+Looking at the random forest by class, the F1 scores are 0.82 for Very low, 0.80 for Low,
+0.85 for Moderate, 0.74 for High and 0.76 for Very High. Very High is the toughest class for
+the model, and it is also the rarest: only 165 rows in the full dataset and 50 in the test set.
 
 ![Confusion matrices](report/figs/confusion_matrices.png)
 
-Most of the remaining mistakes are between neighbouring levels, for example Low predicted as
-Moderate. Those hours are near the bin edges used to define the target, so some confusion is
-expected no matter which model we use.
+Most of the remaining errors are between neighbouring classes, such as Low being predicted as
+Moderate. Many of those hours fall close to the bin edges we used to build the target, so a
+little confusion there is hard to avoid.
 
-One thing to keep in mind about the results above: the split is random, so similar neighbouring
-hours can end up on both sides. The test scores are probably a bit optimistic compared with
-predicting on a later month. A split by time would be a stricter test for future work.
+One caveat is worth keeping in mind: we split the rows at random, so hours close together in
+time can land on both sides of the split. The test scores are probably a little optimistic
+compared with forecasting a later month. A time based split would be a stricter test, and we
+leave that for future work.
 
 ## Dataset
 
-The raw UCI file has 9,357 rows and 15 columns. Missing sensor readings are stored as -200.
-After replacing -200 with NaN and dropping the rows whose CO_GT value is missing (their CO level
-cannot be trusted), 7,674 rows remain for modelling. NMHC_GT was dropped as a column because
-90.2% of its values are missing.
+The raw UCI file has 9,357 rows and 15 columns, with missing sensor readings stored as -200.
+We replaced -200 with NaN and dropped the rows where CO_GT is missing, since we cannot trust
+their CO level. That leaves 7,674 rows for modelling. We also dropped NMHC_GT because 90.2%
+of its values are missing.
 
-The target, CO_level, does not exist in the raw UCI file. We created it by binning CO_GT:
+CO_level is not a column in the raw UCI file. We made it by binning CO_GT:
 
 | CO level | CO_GT range (mg/m3) | Rows |
 |---|---|---:|
@@ -66,35 +68,36 @@ The target, CO_level, does not exist in the raw UCI file. We created it by binni
 
 ![Class distribution](report/figs/target_distribution.png)
 
-Eleven numeric columns are used as inputs: PT08_S1_CO, C6H6_GT, PT08_S2_NMHC, Nox_GT,
-PT08_S3_Nox, NO2_GT, PT08_S4_NO2, PT08_S5_O3, T, RH and AH. Date and Time are not used.
-CO_GT is also not used as an input, because the target is built from it.
+Eleven numeric columns go into the models: PT08_S1_CO, C6H6_GT, PT08_S2_NMHC, Nox_GT,
+PT08_S3_Nox, NO2_GT, PT08_S4_NO2, PT08_S5_O3, T, RH and AH. We leave out Date and Time.
+CO_GT is left out too, because the target is built from it.
 
 ## How to run
 
-Install the packages first:
+First install the packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Then either run the script, which downloads the dataset if it is not already in `data/`:
+Then either run the script. It will download the dataset to `data/` if it is not there yet:
 
 ```bash
 python air_quality_prediction.py
 ```
 
-or open the notebook and run all cells (for local notebook use you also need Jupyter, which
-is commented out in `requirements.txt` as optional: `pip install jupyterlab nbconvert`).
-The script writes the results table to `results/metrics.csv` and saves the figures in
-`report/figs/`.
+Or open the notebook and run all cells. If you want to run the notebook outside Colab you will
+also need Jupyter, which we left commented out in `requirements.txt` as optional
+(`pip install jupyterlab nbconvert`). The script writes the results table to
+`results/metrics.csv` and saves the figures in `report/figs/`.
 
-If you already have a copy of `AirQualityUCI.csv`, put it in `data/`. Both the UCI file
-(semicolons between columns, commas as decimal marks) and a normal comma separated file work.
-On Google Colab you can upload the notebook alone and run it, since the data downloads itself.
+If you already have `AirQualityUCI.csv`, drop it into `data/`. The loader accepts both the raw
+UCI file (semicolons between columns and commas for decimals) and a regular comma separated
+file. On Google Colab you only need to upload the notebook, since it fetches the data on its
+own.
 
-To rebuild the report (this needs a LaTeX installation such as MiKTeX or TeX Live, with
-`pdflatex` on your PATH; run it twice so the contents list and references settle):
+To rebuild the report you need a LaTeX installation such as MiKTeX or TeX Live with `pdflatex`
+on your PATH. Run it twice so the table of contents and references settle:
 
 ```bash
 cd report
@@ -117,16 +120,16 @@ report/figs/                                              figures used in the re
 
 ## How the modelling works
 
-The data is split once, 70% training and 30% test, with stratification so that every CO level
-appears in both parts in the same proportion. Imputation and scaling are fitted after this
-split, on the training rows only. The one unsupervised screening done beforehand drops columns
-that are more than 80% missing; it removes only NMHC_GT.
+We split the data once, 70% for training and 30% for testing, keeping the class proportions
+the same on both sides (a stratified split). Imputation and scaling are fitted after the split,
+using only the training rows. Before splitting, we only drop columns that are more than 80%
+missing, which removes NMHC_GT and nothing else.
 
-Each model is a pipeline. The first step fills missing values with the column median, calculated
-on the training rows only. K nearest neighbors also gets a MinMaxScaler step, because it measures
-distances and is sensitive to the scale of each column. The decision tree and random forest do
-not get a scaler. Their splits only depend on the order of values, so scaling would not change
-anything for them.
+Each model is a scikit-learn pipeline. The first step fills missing values with the column
+median, again calculated from the training rows only. K nearest neighbors also gets a
+MinMaxScaler step, since it relies on distances and cares about feature scales. We leave the
+tree models unscaled: their splits depend only on the order of values, so scaling would not
+change a thing for them.
 
 ## References
 

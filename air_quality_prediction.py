@@ -1,15 +1,15 @@
 """Air Quality Prediction for CSE 422.
 
 Predicts the CO level (Very low, Low, Moderate, High, Very High) from the Air Quality
-UCI dataset with a decision tree, a random forest and K nearest neighbors.
+UCI dataset using a decision tree, a random forest and K nearest neighbors.
 
-Pipeline summary:
+How the pipeline works:
 
-1. CO_GT is not used as an input feature because the target is derived from it.
-2. The data is split once, with stratification, before anything is fitted. Imputation
-   and scaling happen inside pipelines that are fitted on the training rows only.
+1. CO_GT is left out of the inputs, since the target is built from it.
+2. We split the data once, with stratification, before fitting anything. Imputation
+   and scaling live inside pipelines fitted on the training rows only.
 3. The -200 sentinel becomes NaN. Rows with missing CO_GT are dropped because their
-   CO level is not reliable. Columns that are more than 80 percent missing are dropped
+   CO level is unknown. Columns that are more than 80 percent missing are dropped too
    (this removes NMHC_GT).
 4. Only KNN is scaled. Trees do not depend on the scale of the features.
 5. Metrics use the order (y_true, y_pred) and weighted averages.

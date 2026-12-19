@@ -74,20 +74,25 @@ CO_GT is left out too, because the target is built from it.
 
 ## How to run
 
-First install the packages:
+First install the packages. This includes JupyterLab, which you need to open and run the
+notebook outside Colab:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Then open the notebook and run all cells. It will download the dataset to `data/` if it is not
-there yet. If you want to run the notebook outside Colab you will also need Jupyter, which we
-left commented out in `requirements.txt` as optional (`pip install jupyterlab nbconvert`).
+Then open the notebook and run all cells:
+
+```bash
+jupyter lab CSE422_Lab_Fall24_Section14_Group07_Project_Code.ipynb
+```
+
+It will download the dataset to `data/` if it is not there yet. On Google Colab you only need
+to upload the notebook, since it fetches the data on its own.
 
 If you already have `AirQualityUCI.csv`, drop it into `data/`. The loader accepts both the raw
 UCI file (semicolons between columns and commas for decimals) and a regular comma separated
-file. On Google Colab you only need to upload the notebook, since it fetches the data on its
-own.
+file.
 
 To rebuild the report you need a LaTeX installation such as MiKTeX or TeX Live with `pdflatex`
 on your PATH. Run it twice so the table of contents and references settle:

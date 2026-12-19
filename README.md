@@ -167,8 +167,8 @@ predicting on a later month. A split by time would be a stricter test for future
 
 ## References
 
-De Vito, E., Massera, A., Poggi, M., et al. (2008). Air Quality UCI Dataset. UCI Machine Learning
-Repository. https://archive.ics.uci.edu/dataset/360/air+quality
+De Vito, S., Massera, E., Piga, M., Martinotto, L., & Di Francia, G. (2008). Air Quality [Dataset].
+UCI Machine Learning Repository. https://doi.org/10.24432/C59K5F
 
 U.S. Environmental Protection Agency (2022). Carbon Monoxide Pollution in Outdoor Air.
 https://www.epa.gov/co-pollution

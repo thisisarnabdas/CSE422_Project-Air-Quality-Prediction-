@@ -4,9 +4,8 @@
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[top=2.2cm,bottom=2.2cm,left=2.25cm,right=2.25cm,headheight=17pt]{geometry}
+\usepackage[top=2.2cm,bottom=2.2cm,left=2.25cm,right=2.25cm,headheight=22pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage[table]{xcolor}
@@ -32,6 +31,12 @@
 \definecolor{rose}{HTML}{EF476F}
 \definecolor{lightBg}{HTML}{F2F6FA}
 \definecolor{midGrey}{HTML}{5A6B7A}
+
+\hypersetup{
+  pdftitle={Predicting Carbon Monoxide Levels from Gas Sensor Air Quality Data},
+  pdfauthor={Arnab Das},
+  pdfsubject={CSE 422 Artificial Intelligence project report}
+}
 
 \captionsetup{font={small},labelfont={bf,color=navy},margin=6pt}
 
@@ -144,7 +149,7 @@ the end of the file, and 15 columns. Table~\ref{tab:cols} lists the columns we u
 Measurements come from metal oxide sensors together with a reference analyser, which is the
 source of the ground truth values.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
 \caption{Main columns in the dataset. Names are normalised, for example CO(GT) is written as CO\_GT.}
 \label{tab:cols}
@@ -154,7 +159,7 @@ source of the ground truth values.
 \midrule
 CO\_GT        & mg/m$^3$        & True CO concentration from the reference analyser \\
 PT08\_S1\_CO  & none             & Sensor response for CO \\
-NMHC\_GT      & $\mu$g/m$^3$     & True non-methanic hydrocarbons. Dropped later because about 90\% of its values are missing \\
+NMHC\_GT      & $\mu$g/m$^3$     & True non-methane hydrocarbons. Dropped later because about 90\% of its values are missing \\
 C6H6\_GT      & $\mu$g/m$^3$     & True benzene concentration \\
 PT08\_S2\_NMHC& none             & Sensor response for NMHC \\
 Nox\_GT       & ppb              & True nitrogen oxides \\
@@ -183,14 +188,14 @@ Temperature and relative humidity move in opposite directions ($r \approx -0.57$
 is expected since traffic emits several of these pollutants at the same time. Tree based models
 handle correlated inputs well, which is one reason KNN does worse here.
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=0.96\textwidth]{figs/distributions.png}
 \caption{Distributions of the eleven features used for modelling.}
 \label{fig:dist}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=0.82\textwidth]{figs/correlation.png}
 \caption{Pearson correlation between the modelling features.}
@@ -208,7 +213,7 @@ lowest bin. In this version the bins are written down in the code, and rows with
 are removed instead of being kept with a guessed label. That removes 1,683 rows, 18.0\% of the
 data, leaving 7,674 rows for modelling.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
 \caption{CO level bins on CO\_GT in mg/m$^3$, with the number of rows in each level.}
 \label{tab:bins}
@@ -250,11 +255,11 @@ scaling values. Decision trees do not need scaling since their splits only depen
 of values, so the first version's experiment with scaling a decision tree could not change its
 predictions. Table~\ref{tab:models} summarises the three setups.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
 \caption{The three models. All use median imputation fitted on the training rows.}
 \label{tab:models}
-\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
 \toprule
 \rowcolor{navy!8} \textbf{Model} & \textbf{Configuration} & \textbf{Scaled} \\
 \midrule
@@ -279,7 +284,7 @@ second at 0.7794. The single decision tree reaches only 0.7416 on the test set e
 scores 0.9987 on the training rows. That gap is the clearest sign of overfitting in this study:
 the tree memorises the training hours instead of learning rules that transfer.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
 \caption{Results after the fixes. Test metrics are weighted averages.}
 \label{tab:results}
@@ -294,7 +299,7 @@ K nearest neighbors & 0.8963 & 0.7794 & 0.7813 & 0.7794 & 0.7793 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=0.92\textwidth]{figs/accuracy_comparison.png}
 \caption{Training and test accuracy for the three models. Both tree models fit the training rows
@@ -302,7 +307,7 @@ almost perfectly, but the random forest keeps more of that performance on unseen
 \label{fig:acc}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=0.92\textwidth]{figs/prf_comparison.png}
 \caption{Test precision, recall and F1, weighted by class size.}
@@ -313,7 +318,7 @@ Table~\ref{tab:perclass} breaks the random forest result down by level. The thre
 score between 0.80 and 0.85 F1. High and Very High are harder, with F1 values of 0.74 and 0.76.
 Very High also has the fewest test rows, 50, so its scores are the least stable.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
 \caption{Random forest performance per CO level on the test set.}
 \label{tab:perclass}
@@ -332,7 +337,7 @@ Weighted average & 0.81 & 0.81 & 0.81 & 2,303 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \includegraphics[width=\textwidth]{figs/confusion_matrices.png}
 \caption{Confusion matrices on the test set. Rows are the true level, columns are the predicted level.}
@@ -351,7 +356,7 @@ for the decision tree, which went from a perfect score to 0.7416. That perfect s
 real. Since CO\_GT was one of the inputs, the tree only had to learn the bin thresholds and it
 scored 1.0000 on any split of the same data.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\footnotesize
 \caption{Test accuracy in the first version and after the fixes.}
 \label{tab:oldnew}
@@ -413,9 +418,9 @@ that anyone can rerun. For practical use we would still recommend the random for
 keeping in mind that a time based test would give a more honest estimate for future data.
 
 \begin{thebibliography}{9}\small
-\bibitem{uci} De Vito, E., Massera, A., Poggi, M., et al. (2008).
-  \emph{Air Quality UCI Dataset}. UCI Machine Learning Repository.
-  \url{https://archive.ics.uci.edu/dataset/360/air+quality}
+\bibitem{uci} De Vito, S., Massera, E., Piga, M., Martinotto, L., and Di Francia, G. (2008).
+  \emph{Air Quality [Dataset]}. UCI Machine Learning Repository.
+  \url{https://doi.org/10.24432/C59K5F}
 \bibitem{epa} U.S. Environmental Protection Agency (2022).
   \emph{Carbon Monoxide Pollution in Outdoor Air}.
   \url{https://www.epa.gov/co-pollution}

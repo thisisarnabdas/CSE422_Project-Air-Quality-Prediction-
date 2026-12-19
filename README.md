@@ -80,16 +80,9 @@ First install the packages:
 pip install -r requirements.txt
 ```
 
-Then either run the script. It will download the dataset to `data/` if it is not there yet:
-
-```bash
-python air_quality_prediction.py
-```
-
-Or open the notebook and run all cells. If you want to run the notebook outside Colab you will
-also need Jupyter, which we left commented out in `requirements.txt` as optional
-(`pip install jupyterlab nbconvert`). The script writes the results table to
-`results/metrics.csv` and saves the figures in `report/figs/`.
+Then open the notebook and run all cells. It will download the dataset to `data/` if it is not
+there yet. If you want to run the notebook outside Colab you will also need Jupyter, which we
+left commented out in `requirements.txt` as optional (`pip install jupyterlab nbconvert`).
 
 If you already have `AirQualityUCI.csv`, drop it into `data/`. The loader accepts both the raw
 UCI file (semicolons between columns and commas for decimals) and a regular comma separated
@@ -109,10 +102,9 @@ pdflatex main.tex
 
 ```
 CSE422_Lab_Fall24_Section14_Group07_Project_Code.ipynb   notebook, runs top to bottom
-air_quality_prediction.py                                 same pipeline as a script
 requirements.txt                                          python packages needed
 data/                                                     dataset goes here (downloaded automatically)
-results/metrics.csv                                       results table from the last run
+results/metrics.csv                                       results table
 report/main.tex                                           report source
 report/main.pdf                                           compiled report, 9 pages
 report/figs/                                              figures used in the report and above

@@ -107,8 +107,8 @@ were fitted on the training rows only.
 \vfill
 \begin{center}
 \sffamily\footnotesize\color{midGrey}
-Code: \texttt{CSE422\_Lab\_Fall24\_Section14\_Group07\_Project\_Code.ipynb} and
-\texttt{air\_quality\_prediction.py} \textbar{} Data: UCI Machine Learning Repository, dataset 360
+Code: \texttt{CSE422\_Lab\_Fall24\_Section14\_Group07\_Project\_Code.ipynb}
+\textbar{} Data: UCI Machine Learning Repository, dataset 360
 \end{center}
 \newpage
 
@@ -346,8 +346,8 @@ training rows almost perfectly and then loses the most on unseen rows, which mak
 weakest of the three.
 
 For practical use we would still pick the random forest, though a time based test would give a
-more honest picture for future data. The notebook and script in the repository reproduce every
-result and figure.
+more honest picture for future data. The notebook in the repository reproduces every result and
+figure.
 
 \begin{thebibliography}{9}\small
 \bibitem{uci} De Vito, S., Massera, E., Piga, M., Martinotto, L., and Di Francia, G. (2008).
@@ -364,9 +364,7 @@ result and figure.
 \section{How to run everything}
 \begin{lstlisting}[language=bash]
 pip install -r requirements.txt
-python air_quality_prediction.py
-# This downloads the data if needed, then writes results/metrics.csv and the figures in report/figs/.
-# The notebook walks through the same steps interactively:
+# The notebook walks through the full pipeline:
 jupyter notebook CSE422_Lab_Fall24_Section14_Group07_Project_Code.ipynb
 \end{lstlisting}
 
